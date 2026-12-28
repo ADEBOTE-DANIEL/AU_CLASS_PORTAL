@@ -1,3 +1,13 @@
-virtualenv/
-.env
+# Python
 __pycache__/
+*.py[cod]
+
+# Virtual environments
+virtualenv/
+.venv/
+
+# Environment variables and secrets
+.env
+
+# Django collected static files
+staticfiles/

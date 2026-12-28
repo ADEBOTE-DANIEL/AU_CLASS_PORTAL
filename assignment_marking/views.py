@@ -1,33 +1,61 @@
-
-
 from django.shortcuts import render
+
 from .utils import extract_text_from_pdf, compare_assignments
-from django.core.files.storage import FileSystemStorage
+
 
 def mark_assignment(request):
-    if request.method == 'POST' and request.FILES:
-        teacher_pdf = request.FILES['teacher_pdf']  # Teacher reference PDF
-        student_pdf = request.FILES['student_pdf']  # Student submission PDF
+    if request.method != "POST":
+        return render(request, "assignment_marking/mark_assignment.html")
 
-        # Optional file type validation
-        if not (teacher_pdf.name.endswith('.pdf') and student_pdf.name.endswith('.pdf')):
-            return render(request, 'assignment_marking/mark_assignment.html', {'error': 'Please upload PDF files only.'})
+    teacher_pdf = request.FILES.get("teacher_pdf")
+    student_pdf = request.FILES.get("student_pdf")
 
-        # Extract text from PDFs
+    if not teacher_pdf or not student_pdf:
+        return render(
+            request,
+            "assignment_marking/mark_assignment.html",
+            {"error": "Please upload both the teacher's reference PDF and the student's PDF."},
+        )
+
+    for uploaded_file in (teacher_pdf, student_pdf):
+        if not uploaded_file.name.lower().endswith(".pdf"):
+            return render(
+                request,
+                "assignment_marking/mark_assignment.html",
+                {"error": "Please upload PDF files only."},
+            )
+
+        if uploaded_file.read(5) != b"%PDF-":
+            return render(
+                request,
+                "assignment_marking/mark_assignment.html",
+                {"error": "One of the uploaded files is not a valid PDF."},
+            )
+
+        uploaded_file.seek(0)
+
+    try:
         teacher_text = extract_text_from_pdf(teacher_pdf)
         student_text = extract_text_from_pdf(student_pdf)
 
-        # Debug: Ensure the text extraction is working
-        print("Teacher Text:", teacher_text)
-        print("Student Text:", student_text)
-
-        # Call API to compare student submission with teacher reference
         comparison_result = compare_assignments(student_text, teacher_text)
 
-        # Debug: Ensure comparison result is generated
-        print("Comparison Result:", comparison_result)
+    except ValueError as error:
+        return render(
+            request,
+            "assignment_marking/mark_assignment.html",
+            {"error": str(error)},
+        )
 
-        # Display the result
-        return render(request, 'assignment_marking/result.html', {'result': comparison_result})
+    except Exception:
+        return render(
+            request,
+            "assignment_marking/mark_assignment.html",
+            {"error": "The assignment could not be marked. Please try again later."},
+        )
 
-    return render(request, 'assignment_marking/mark_assignment.html')
+    return render(
+        request,
+        "assignment_marking/result.html",
+        {"result": comparison_result},
+    )
