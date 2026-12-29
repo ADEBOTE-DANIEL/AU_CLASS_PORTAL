@@ -1,14 +1,14 @@
-# AU Class Portal
+# AU Class Portal — AI-Assisted Virtual Learning Environment
 
-An AI-assisted interactive Virtual Learning Environment (VLE) developed to support digital teaching, learning, assessment, and communication at Adeleke University.
+AU Class Portal is an AI-assisted interactive Virtual Learning Environment (VLE) developed to support digital teaching, learning, assessment, and communication at Adeleke University.
 
-## Overview
+The platform provides students and lecturers with a centralized academic environment for managing courses, accessing learning materials, conducting assessments, communicating, and processing assignments through AI-assisted grading.
 
-AU Class Portal is a web-based academic learning platform developed to provide students and lecturers with a centralized environment for managing academic activities.
+## Live Application
 
-The platform brings together course management, learning materials, announcements, quizzes, assignment submissions, communication, and AI-assisted assignment grading.
-
-Its AI grading functionality integrates Google's Gemini API to analyse PDF-based assignment submissions and generate grading results based on the supplied assessment material.
+- **Live Demo:** https://final-year-project-au-class-portal.onrender.com
+- **Source Code:** https://github.com/ADEBOTE-DANIEL/AU_CLASS_PORTAL
+- **Deployment:** Render
 
 ## Key Features
 
@@ -26,14 +26,16 @@ Its AI grading functionality integrates Google's Gemini API to analyse PDF-based
 - Publish announcements and learning materials.
 - Create quizzes and assignments.
 - Access student submissions.
-- Grade assignments using the AI-assisted grading functionality.
+- Use AI-assisted assignment grading.
 - Participate in course discussions and communicate with students.
 
 ### AI-Assisted Assignment Grading
 - PDF-based assignment submission and processing.
-- PDF text extraction and validation.
+- PDF text extraction using PyPDF2.
 - Integration with Google's Gemini API for AI-assisted assessment.
 - Automated grading results and feedback.
+
+AI-assisted grading requires valid Gemini API credentials configured through environment variables.
 
 ### Administration
 - Django administrative interface.
@@ -54,25 +56,73 @@ Its AI grading functionality integrates Google's Gemini API to analyse PDF-based
 
 ## System Architecture
 
-The application follows a Django-based web architecture. The frontend communicates with the Django backend, which handles application logic, authentication, database operations, and integration with the Gemini API for AI-assisted assignment grading.
+AU Class Portal follows a Django-based web application architecture.
 
-A detailed system architecture diagram will be included in this section.
+Students and lecturers access the platform through its browser-based interface, developed with HTML, CSS, and JavaScript. Django handles authentication, application logic, academic activities, and database operations.
+
+SQLite provides the application's database storage. For AI-assisted assignment grading, uploaded PDF documents are processed using PyPDF2, and the extracted content is sent to Google's Gemini API for assessment. The resulting grading information is returned to the application.
+
+### Architecture Diagram
+
+```mermaid
+flowchart TB
+    subgraph USERS["Platform Users"]
+        STUDENT["Students"]
+        LECTURER["Lecturers"]
+        ADMIN["Administrator"]
+    end
+
+    subgraph FRONTEND["Web Interface"]
+        UI["HTML + CSS + JavaScript<br/>Browser Interface"]
+    end
+
+    subgraph DJANGO["Django Application — Render"]
+        AUTH["Authentication<br/>User Profiles"]
+        ACADEMIC["Academic Management<br/>Courses, Modules, Quizzes"]
+        COMM["Communication<br/>Announcements, Inbox, Q&A"]
+        ASSIGN["Assignment Management<br/>Submissions and Results"]
+        PDF["PDF Processing<br/>PyPDF2"]
+        GRADING["AI Grading Integration"]
+        DJADMIN["Django Admin"]
+    end
+
+    DB[("SQLite Database")]
+
+    GEMINI["Google Gemini API<br/>AI-Assisted Assessment"]
+
+    STUDENT --> UI
+    LECTURER --> UI
+    ADMIN --> DJADMIN
+
+    UI <-->|"HTTP Requests and Responses"| AUTH
+    UI <-->|"Platform Operations"| ACADEMIC
+    UI <-->|"Communication"| COMM
+    UI <-->|"Assignment Submission and Results"| ASSIGN
+
+    AUTH --> DB
+    ACADEMIC --> DB
+    COMM --> DB
+    ASSIGN --> DB
+    DJADMIN --> DB
+
+    ASSIGN --> PDF
+    PDF --> GRADING
+    GRADING <-->|"Assessment Request and Result"| GEMINI
+    GRADING --> DB
+    DJADMIN --> DJANGO
+```
 
 ## AI Grading Workflow
 
 1. A lecturer provides the relevant assessment material and marking guide.
 2. A student submits an assignment as a PDF.
-3. The application validates the uploaded PDF files.
-4. PDF text is extracted for processing.
+3. The application validates the uploaded PDF.
+4. PyPDF2 extracts the relevant text for processing.
 5. The extracted content is submitted to the Gemini API for assessment.
 6. The grading result is returned to the application.
 7. The result is presented through the portal.
 
-**Note:** AI-assisted grading requires valid Gemini API credentials configured through environment variables.
-
-## Live Demo
-
-[AU Class Portal – Live Application](https://final-year-project-au-class-portal.onrender.com)
+**Note:** AI-assisted grading requires valid Gemini API credentials configured through environment variables. Never commit API keys or private credentials to the repository.
 
 ## Local Development Setup
 
@@ -81,27 +131,29 @@ A detailed system architecture diagram will be included in this section.
 - pip
 - Git
 
-### Installation
-
-Clone the repository:
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/ADEBOTE-DANIEL/AU_CLASS_PORTAL.git
 cd AU_CLASS_PORTAL
 ```
 
-Create and activate a virtual environment on Windows:
+### 2. Create and activate a virtual environment
+
+On Windows:
 
 ```cmd
 python -m venv .venv
 .venv\Scripts\activate
 ```
 
-Install dependencies:
+### 3. Install dependencies
 
 ```cmd
 pip install -r requirements.txt
 ```
+
+### 4. Configure environment variables
 
 Create a `.env` file in the project root and configure the required environment variables:
 
@@ -111,13 +163,15 @@ DEBUG=False
 GEMINI_API_KEY=your_gemini_api_key
 ```
 
-Apply database migrations:
+Use valid credentials and the appropriate development settings for your environment. Never commit your `.env` file or expose API credentials in the repository.
+
+### 5. Apply database migrations
 
 ```cmd
 python manage.py migrate
 ```
 
-Start the development server:
+### 6. Start the development server
 
 ```cmd
 python manage.py runserver
@@ -127,11 +181,9 @@ Open the application at:
 
 `http://127.0.0.1:8000/`
 
-**Important:** Never commit your `.env` file or expose API credentials in the repository.
-
 ## Project Background
 
-This application was developed as a final-year research project in partial fulfilment of the requirements for the Bachelor of Science degree in Computer Science at Adeleke University, Ede, Nigeria.
+AU Class Portal was developed as a final-year research project in partial fulfilment of the requirements for the Bachelor of Science degree in Computer Science at Adeleke University, Ede, Nigeria.
 
 **Research Title:** Development of an Artificial Intelligence-Based Interactive Virtual Learning Environment.
 
